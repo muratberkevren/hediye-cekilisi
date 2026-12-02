@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hediye Çekilişi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE sıcak, sade, şenlikli
+   IDEA hediye kutusu ve isim kartları
+   PICTURE çalışan çekiliş aracı, kurdele şeridi
+   COLOUR koyu kırmızı zemin, beyaz kartlar, altın vurgu
+   TYPE DM Serif Display başlık, Inter metin
+   LAYOUT tek kolon, adım adım akış */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1ee,#1a0f11);--ink:light-dark(#2a1418,#f3e9e6);--red:#9b1c2e;--red2:light-dark(#7a1222,#c23a4d);--card:light-dark(#fff,#26171a);--line:light-dark(#e6d9d4,#3d2a2e);--gold:#d9a441;--mut:light-dark(#6e5a5d,#b9a6a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16px) clamp(36px,5vw,64px);position:relative;overflow:hidden}
+header h1{font:400 clamp(34px,6vw,52px)/1.05 "DM Serif Display",Georgia,serif;margin:0 0 8px;text-wrap:balance;max-width:720px}
+header p{margin:0;max-width:min(600px,78%);opacity:.9}
+@media(max-width:600px){header p{max-width:none}}
+.ribbon{position:absolute;top:0;bottom:0;right:8%;width:22px;background:var(--gold);opacity:.9}
+.ribbon::after{content:"";position:absolute;left:-200vw;right:-200vw;top:12px;height:14px;background:var(--gold)}
+header>*:not(.ribbon){position:relative;z-index:1}
+@media(max-width:600px){.ribbon{width:0}}
+main{max-width:760px;margin:-28px auto 0;padding:0 max(4vw,14px) 56px;position:relative;z-index:2}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px);margin-bottom:18px;box-shadow:0 8px 24px rgb(0 0 0/.08)}
+h2{font:400 26px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 6px}
+.mut{color:var(--mut);font-size:14px;margin:0 0 14px}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:6px}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:150px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:0;cursor:pointer;background:var(--red);color:#fff}
+button.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 12px;font-size:14px}
+.chip button{min-height:28px;padding:2px 9px;background:transparent;color:var(--mut);border:0;font-size:16px}
+.err{color:var(--red2);font-weight:600;margin:12px 0 0;min-height:1em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;min-height:96px;display:flex;flex-direction:column;justify-content:center;gap:6px;cursor:pointer;font:600 16px Inter,sans-serif;color:var(--ink)}
+.tile small{font-weight:400;color:var(--mut);font-size:13px}
+.tile.seen{opacity:.55}
+.overlay{position:fixed;inset:0;background:rgb(20 6 9/.82);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.overlay.on{display:flex}
+.box{background:var(--card);color:var(--ink);border-radius:16px;max-width:420px;width:100%;padding:28px;text-align:center;border-top:10px solid var(--red)}
+.box .big{font:400 clamp(30px,8vw,42px)/1.1 "DM Serif Display",Georgia,serif;color:var(--red2);margin:10px 0 6px;overflow-wrap:anywhere}
+.gift{width:84px;height:84px;margin:0 auto 6px;display:block}
+@media(prefers-reduced-motion:no-preference){.box.pop,.open.pop{animation:pop .45s ease}@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+ol.res{padding-inline-start:22px;margin:10px 0 0}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.links{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.links li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.links b{font-size:17px}
+.links .btns{margin:0}
+.links button{min-height:40px;padding:8px 14px;font-size:15px}
+.fallback{margin-top:10px;font-size:14px;min-height:80px}
+.open{text-align:center;padding:clamp(24px,5vw,44px)}
+.open .gift{width:120px;height:120px}
+.open .big{font:400 clamp(34px,9vw,50px)/1.1 "DM Serif Display",Georgia,serif;color:var(--red2);margin:8px 0 6px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>
+<div class="ribbon" aria-hidden="true"></div>
+<h1>Hediye Çekilişi</h1>
+<p>Katılımcıları yazın, birbirine hediye alamayacak kişileri belirleyin. Çekilişten sonra her kişiye kendi bağlantısını gönderin; kutuyu yalnız o kişi açar.</p>
+</header>
+<main>
+
+<section class="card open" id="mine" hidden>
+<svg class="gift" viewBox="0 0 84 84" aria-hidden="true"><rect x="10" y="34" width="64" height="44" rx="4" fill="#9b1c2e"/><rect x="6" y="24" width="72" height="14" rx="3" fill="#b8263b"/><rect x="37" y="24" width="10" height="54" fill="#d9a441"/><path d="M42 24c-6-12-20-14-20-5 0 6 12 6 20 5zm0 0c6-12 20-14 20-5 0 6-12 6-20 5z" fill="none" stroke="#d9a441" stroke-width="5"/></svg>
+<div id="mineAsk">
+<h2 id="mineHi"></h2>
+<p class="mut">Hediye kutun hazır. Açtığında hediye alacağın kişiyi göreceksin; ekranı kimseye gösterme.</p>
+<button id="mineOpen" type="button">Kutuyu aç</button>
+</div>
+<div id="mineShow" hidden>
+<p style="margin:0">Hediye alacağın kişi</p>
+<p class="big" id="mineTarget"></p>
+<p class="mut" id="mineInfo" style="margin:0"></p>
+</div>
+<p class="err" id="mineErr" role="alert"></p>
+</section>
+
+<section class="card" id="setup">
+<h2>Katılımcılar</h2>
+<p class="mut">Her satıra bir ad yazın. Örnek adlar yüklüdür, değiştirebilirsiniz.</p>
+<label for="names">Adlar</label>
+<textarea id="names">Ayşe
+Mehmet
+Zeynep
+Can
+Elif
+Burak</textarea>
+
+<div class="row" style="margin-top:16px">
+<div><label for="budget">Hediye bütçesi</label><input id="budget" placeholder="ör. 500 TL"></div>
+<div><label for="date">Hediyeleşme tarihi</label><input id="date" type="date"></div>
+</div>
+
+<h2 style="margin-top:22px;font-size:22px">Eşleşmemesi gerekenler</h2>
+<p class="mut">Eşler ya da aynı evde yaşayanlar gibi birbirine hediye almaması gereken ikilileri ekleyin.</p>
+<div class="row">
+<div><label for="exA">Birinci kişi</label><select id="exA"></select></div>
+<div><label for="exB">İkinci kişi</label><select id="exB"></select></div>
+</div>
+<div class="btns"><button class="sec" id="addEx" type="button">İkiliyi ekle</button></div>
+<div class="chips" id="exList"></div>
+
+<div class="btns"><button id="draw" type="button">Çekilişi yap</button></div>
+<p class="err" id="err" role="alert"></p>
+</section>
+
+<section class="card" id="reveal" hidden>
+<h2>Kişiye özel bağlantılar</h2>
+<p class="mut">Her katılımcıya kendi bağlantısını gönderin. Bağlantı yalnız o kişinin kutusunu açar; sonuç bağlantının içinde şifreli durur ve bu listede görünmez.</p>
+<ul class="links" id="links"></ul>
+<textarea class="fallback" id="fb" readonly hidden aria-label="Kopyalanacak metin"></textarea>
+<p class="note" id="info"></p>
+<details style="margin-top:14px">
+<summary>Aynı cihazda sırayla göster</summary>
+<p class="note">Herkes aynı yerdeyse cihazı elden ele verin; her kişi yalnız kendi adına dokunsun.</p>
+<div class="grid" id="tiles" style="margin-top:10px"></div>
+</details>
+<div class="btns">
+<button class="sec" id="again" type="button">Yeniden çek</button>
+<button class="sec" id="edit" type="button">Listeyi düzenle</button>
+</div>
+<details style="margin-top:18px">
+<summary>Düzenleyici için tüm eşleşmeler</summary>
+<p class="note">Düzenleyici de çekilişe katılıyorsa bu bölümü açmayın.</p>
+<ol class="res" id="all"></ol>
+<div class="btns"><button class="sec" id="copy" type="button">Listeyi kopyala</button></div>
+</details>
+</section>
+
+</main>
+
+<div class="overlay" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovT">
+<div class="box" id="box">
+<div id="stepAsk">
+<p id="ovT" style="margin:0 0 4px;font-weight:600"></p>
+<p class="mut" style="margin:0 0 18px">Ekranı başkasının görmediğinden emin olun.</p>
+<div class="btns" style="justify-content:center"><button id="show" type="button">Göster</button><button class="sec" id="cancel" type="button">Vazgeç</button></div>
+</div>
+<div id="stepShow" hidden>
+<svg class="gift" viewBox="0 0 84 84" aria-hidden="true"><rect x="10" y="34" width="64" height="44" rx="4" fill="#9b1c2e"/><rect x="6" y="24" width="72" height="14" rx="3" fill="#b8263b"/><rect x="37" y="24" width="10" height="54" fill="#d9a441"/><path d="M42 24c-6-12-20-14-20-5 0 6 12 6 20 5zm0 0c6-12 20-14 20-5 0 6-12 6-20 5z" fill="none" stroke="#d9a441" stroke-width="5"/></svg>
+<p style="margin:0">Hediye alacağın kişi</p>
+<p class="big" id="target"></p>
+<p class="mut" id="extra" style="margin:0 0 16px"></p>
+<button id="close" type="button">Gördüm, kapat</button>
+</div>
+</div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let excl=[],pairs=null,seen={},cur=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const names=()=>{const out=[],low=new Set();for(const n of $('names').value.split('\n').map(s=>s.trim()).filter(Boolean)){const k=n.toLocaleLowerCase('tr');if(!low.has(k)){low.add(k);out.push(n)}}return out};
+const rnd=n=>{const a=new Uint32Array(1);const lim=Math.floor(4294967296/n)*n;do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n};
+const shuffle=arr=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const BASE=location.origin+location.pathname;
+const KEY=[...'hediye-kutusu-2026'].map(c=>c.charCodeAt(0));
+const AL='abcdefghijklmnopqrstuvwxyz234567';
+const enc=str=>{const by=new TextEncoder().encode(str).map((v,i)=>v^KEY[i%KEY.length]);let bits=0,val=0,out='';for(const v of by){val=(val<<8)|v;bits+=8;while(bits>=5){out+=AL[(val>>>(bits-5))&31];bits-=5}}if(bits>0)out+=AL[(val<<(5-bits))&31];return out};
+const dec=tok=>{let bits=0,val=0;const by=[];for(const c of tok){const i=AL.indexOf(c);if(i<0)throw 0;val=(val<<5)|i;bits+=5;if(bits>=8){by.push((val>>>(bits-8))&255);bits-=8}}return new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(by.map((v,i)=>v^KEY[i%KEY.length])))};
+const link=g=>BASE+'#h-'+enc([g,pairs[g],$('budget').value.trim(),$('date').value].map(x=>String(x).replace(/\n/g,' ')).join('\n'));
+const infoText=(b,d)=>{const parts=[];if(b)parts.push('Bütçe '+b);if(d){const[y,m,g]=d.split('-');parts.push('Tarih '+g+'.'+m+'.'+y)}return parts.join(' · ')};
+async function copyTxt(txt,btn,label){try{await navigator.clipboard.writeText(txt);btn.textContent='Kopyalandı';$('fb').hidden=true}catch(e){btn.textContent='Aşağıdan kopyalayın';$('fb').hidden=false;$('fb').value=txt;$('fb').focus();$('fb').select()}setTimeout(()=>btn.textContent=label,1800)}
+function renderLinks(){
+$('links').innerHTML=Object.keys(pairs).map(n=>`<li><b>${esc(n)}</b><span class="btns"><button type="button" data-msg="${esc(n)}">Mesajı kopyala</button><button type="button" class="sec" data-link="${esc(n)}">Bağlantıyı kopyala</button></span></li>`).join('');
+}
+function mine(){
+const h=location.hash.slice(1);
+if(!h.startsWith('h-'))return false;
+$('setup').hidden=true;$('reveal').hidden=true;$('mine').hidden=false;
+document.querySelector('header p').textContent='Bu sayfa yalnız senin hediye kutunu açar.';
+try{const[g,t,b,d]=dec(h.slice(2)).split('\n');if(!g||!t)throw 0;
+$('mineHi').textContent='Merhaba '+g;$('mineTarget').textContent=t;$('mineInfo').textContent=infoText(b,d);
+$('mineAsk').hidden=false;$('mineShow').hidden=true;$('mineErr').textContent=''}
+catch(e){$('mineAsk').hidden=true;$('mineShow').hidden=true;$('mineErr').textContent='Bu bağlantı okunamadı. Düzenleyiciden bağlantıyı yeniden isteyin.'}
+return true;
+}
+const blocked=(a,b)=>a===b||excl.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
+
+function fillSel(){
+const ns=names(),opts=ns.map(n=>`<option>${esc(n)}</option>`).join('');
+$('exA').innerHTML=opts;$('exB').innerHTML=opts;if(ns.length>1)$('exB').selectedIndex=1;
+excl=excl.filter(([a,b])=>ns.includes(a)&&ns.includes(b));renderEx();
+}
+function renderEx(){
+$('exList').innerHTML=excl.map(([a,b],i)=>`<span class="chip">${esc(a)} ↔ ${esc(b)}<button type="button" data-i="${i}" aria-label="Kaldır">×</button></span>`).join('');
+}
+function draw(){
+const ns=names();
+if(ns.length<3)return'En az üç katılımcı gerekir.';
+for(let t=0;t<20000;t++){
+const r=shuffle(ns);
+if(ns.every((n,i)=>!blocked(n,r[i]))){const m={};ns.forEach((n,i)=>m[n]=r[i]);return m}
+}
+return'Bu kısıtlarla uygun bir eşleşme bulunamadı. Bazı ikilileri kaldırın.';
+}
+function run(){
+const res=draw();
+if(typeof res==='string'){$('err').textContent=res;return}
+$('err').textContent='';pairs=res;seen={};
+$('setup').hidden=true;$('reveal').hidden=false;renderTiles();
+$('info').textContent=infoText($('budget').value.trim(),$('date').value);renderLinks();
+$('all').innerHTML=Object.entries(pairs).map(([a,b])=>`<li>${esc(a)} → ${esc(b)}</li>`).join('');
+save();
+}
+function renderTiles(){
+$('tiles').innerHTML=Object.keys(pairs).map(n=>`<button type="button" class="tile${seen[n]?' seen':''}" data-n="${esc(n)}">${esc(n)}<small>${seen[n]?'Görüldü':'Dokun ve gör'}</small></button>`).join('');
+}
+function open(n){
+cur=n;$('ovT').textContent=n+', sonucunu görmek üzeresin.';
+$('stepAsk').hidden=false;$('stepShow').hidden=true;$('ov').classList.add('on');$('show').focus();
+}
+function closeOv(){$('ov').classList.remove('on');cur=null}
+function save(){try{localStorage.setItem('hediyeCekilisi',JSON.stringify({names:$('names').value,excl,budget:$('budget').value,date:$('date').value,pairs,seen}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('hediyeCekilisi')||'null');if(!s)return;
+$('names').value=s.names||$('names').value;excl=s.excl||[];$('budget').value=s.budget||'';$('date').value=s.date||'';
+fillSel();if(s.pairs){pairs=s.pairs;seen=s.seen||{};$('setup').hidden=true;$('reveal').hidden=false;renderTiles();renderLinks();
+$('info').textContent=infoText(s.budget,s.date);
+$('all').innerHTML=Object.entries(pairs).map(([a,b])=>`<li>${esc(a)} → ${esc(b)}</li>`).join('')}}catch(e){}}
+
+$('names').addEventListener('input',()=>{fillSel();save()});
+$('budget').addEventListener('input',save);$('date').addEventListener('input',save);
+$('addEx').addEventListener('click',()=>{const a=$('exA').value,b=$('exB').value;
+if(!a||!b||a===b){$('err').textContent='İki farklı kişi seçin.';return}
+if(excl.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a))){$('err').textContent='Bu ikili zaten ekli.';return}
+excl.push([a,b]);$('err').textContent='';renderEx();save()});
+$('exList').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!==undefined){excl.splice(+i,1);renderEx();save()}});
+$('draw').addEventListener('click',run);
+$('again').addEventListener('click',run);
+$('edit').addEventListener('click',()=>{pairs=null;seen={};$('reveal').hidden=true;$('setup').hidden=false;save()});
+$('tiles').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)open(t.dataset.n)});
+$('show').addEventListener('click',()=>{
+$('target').textContent=pairs[cur];$('extra').textContent=$('info').textContent;
+$('stepAsk').hidden=true;$('stepShow').hidden=false;
+const b=$('box');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+seen[cur]=true;save();$('close').focus()});
+$('cancel').addEventListener('click',closeOv);
+$('close').addEventListener('click',()=>{closeOv();renderTiles()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on')){closeOv();renderTiles()}});
+$('copy').addEventListener('click',async()=>{const txt=Object.entries(pairs).map(([a,b])=>a+' → '+b).join('\n');
+try{await navigator.clipboard.writeText(txt);$('copy').textContent='Kopyalandı'}catch(e){$('copy').textContent='Kopyalanamadı'}
+setTimeout(()=>$('copy').textContent='Listeyi kopyala',1800)});
+
+$('links').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.link)copyTxt(link(b.dataset.link),b,'Bağlantıyı kopyala');
+else if(b.dataset.msg){const n=b.dataset.msg,info=infoText($('budget').value.trim(),$('date').value);
+copyTxt('Merhaba '+n+', yılbaşı hediye çekilişinde kutun hazır. Bağlantıyı aç ve hediye alacağın kişiyi gör'+(info?' ('+info+')':'')+'.\n'+link(n),b,'Mesajı kopyala')}});
+$('mineOpen').addEventListener('click',()=>{$('mineAsk').hidden=true;$('mineShow').hidden=false;const m=$('mine');m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')});
+addEventListener('hashchange',()=>{if(!mine())location.reload()});
+
+if(!mine()){fillSel();load()}
+}
+</script>
+</body>
+</html>
